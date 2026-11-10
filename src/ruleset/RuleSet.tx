@@ -87,7 +87,7 @@ valuerules += ColumnValueRule
 
 //Rule Document
 ColumnValueRule:
-HasValueTypeRule | HasValueFormatRule | HasValueTypeInRule | IsUniqueRule | IsRequiredRule | IsNullRule | IsNotNullRule | ValueInRule | ValueNotInRule | HasValueRule | NotHasValueRule | IsEqualToRule | IsNotEqualToRule | IsGreaterThanRule | IsLessThanRule | IsGreaterThanOrEqualToRule | IsLessThanOrEqualToRule | HasLengthRule | HasMinLengthRule | HasMaxLengthRule | StartsWithRule | EndsWithRule | IncludesRule | DoesNotIncludeRule | HasSignificantDigitsRule | HasDecimalPlacesRule | HasPatternRule
+HasValueTypeRule | HasValueFormatRule | HasValueTypeInRule | IsUniqueRule | IsRequiredRule | IsNullRule | IsNotNullRule | ValueInRule | ValueNotInRule | HasValueRule | NotHasValueRule | IsEqualToRule | IsNotEqualToRule | IsGreaterThanRule | IsLessThanRule | IsGreaterThanOrEqualToRule | IsLessThanOrEqualToRule | HasLengthRule | HasMinLengthRule | HasMaxLengthRule | StartsWithRule | EndsWithRule | IncludesRule | DoesNotIncludeRule | HasSignificantDigitsRule | HasDecimalPlacesRule | HasPatternRule | IsBeforeRule | IsAfterRule | IsOnOrBeforeRule | IsOnOrAfterRule
 ;
 
 //Rule Document
@@ -225,17 +225,33 @@ DoesNotIncludeRule:
 
 //RuleDocument
 HasSignificantDigitsRule:
-'has ' significant_digits_input = INT 'significant digits' | 'has' significant_digits_input = INT 'significant digit'
+'has ' significant_digits_input = INT 'significant digits' | 'has ' significant_digits_input = INT 'significant digit'
 ;
 
 //RuleDocument
 HasDecimalPlacesRule:
-'has ' decimal_places_input = INT 'decimal places' | 'has' decimal_places_input = INT 'decimal place'
+'has ' decimal_places_input = INT 'decimal places' | 'has ' decimal_places_input = INT 'decimal place'
 ;
 
-//RuleDocument
-HasPatternRule:
-'has pattern ' regex_input = RegEx
+//Rule Document
+//Reference value is a date-time string, e.g. is before "2024-01-31T00:00:00"
+IsBeforeRule:
+'is before ' reference_datetime_input = STRING
+;
+
+//Rule Document
+IsAfterRule:
+'is after ' reference_datetime_input = STRING
+;
+
+//Rule Document
+IsOnOrBeforeRule:
+'is on or before ' reference_datetime_input = STRING
+;
+
+//Rule Document
+IsOnOrAfterRule:
+'is on or after ' reference_datetime_input = STRING
 ;
 
 //Rule Document
