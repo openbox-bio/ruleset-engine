@@ -1,0 +1,82 @@
+**Valid test values**
+
+1. Value is strictly before the reference → mask `True`, error `""`.
+2. Value equals the reference → mask `False`, error contains "is not before".
+3. Value is after the reference → mask `False`, error contains "is not before".
+4. Value is one second before the reference → mask `True`, confirms the boundary is strict.
+5. Value is in a different year, month, or day but still before the reference → mask `True`, confirms the comparison is not string-based.
+6. Value has a time component and the reference is date-only → outcome follows `is_datetime_before` behavior (confirm before writing the expected result).
+
+**Invalid test values**
+
+7. Value matches no supported format (`"not a date"`) → mask `False`, error contains "matches no supported format".
+8. Value has the right shape but isn't a real date (`2024-02-30`) → mask `False`, error contains "not a real date/time".
+9. Ambiguous value (`05-04-2026`) with no format → mask `False`, error contains "ambiguous".
+10. Empty string → mask `False`, error contains "not a non-empty string".
+11. Non-string value (integer `20240101` or a `datetime` object) → mask `False`, error contains "not a non-empty string".
+12. `None` → mask `False`, error `""`.
+13. `NaN` / `pd.NaT` → mask `False`, error `""`.
+
+**Invalid reference values**
+
+14. Reference matches no supported format (`"tomorrow"`) → every row mask `False`, error contains "matches no supported format".
+15. Reference is a real date in a different format from the values → every row mask `False`, error contains "not in the same format".
+16. Reference is not a real date (`2024-02-30`) → every row mask `False`, error contains "not a real date/time".
+17. Reference is `None` or empty → every row mask `False`, error contains "not a non-empty string".
+18. Reference is ambiguous (`05-04-2026`) and the value could compare differently under each format → every row mask `False`, error contains "ambiguous".
+19. Reference is a non-string (integer) → every row mask `False`, error contains "not a non-empty string".
+
+**Column and structure behavior**
+
+20. Mixed column (valid, invalid, null, before, and after values) → both lists have one entry per row, in order, with the correct result at each position.
+21. Empty DataFrame → both lists are empty.
+22. All-null column → mask all `False`, error list all `""`.
+23. Custom (non-default) index → confirm whether row numbers should be position-based or label-based, then assert on that.
+24. Both lists have the same length as the DataFrame in every case.
+25. Multiple errors on one row → the error string contains every message, joined with `"; "`.
+
+**Zone-aware values: comparisons use the instant in time**
+
+26. Offset value is before the reference even though its local hour is larger (`2024-01-01T09:00:00+02:00` vs `2024-01-01T08:00:00+00:00`, which is 07:00 UTC) → mask `True`, error `""`. A string comparison would get this wrong.
+27. Same instant in different offsets (`10:00+02:00` vs `08:00+00:00`) → mask `False`, error contains "is not before".
+28. Offset value is after the reference when its UTC instant is later (`09:00+00:00` vs `08:00+02:00`) → mask `False`, error contains "is not before".
+29. Negative offset value is before the reference (`2023-12-31T20:00:00-05:00` vs `2024-01-01T02:00:00+00:00`) → mask `True`, error `""`.
+30. Both values share the same non-UTC offset → compared normally, mask `True` when before.
+31. Local dates differ across offsets but the UTC instant decides the result (value on an earlier local date that is later in UTC) → checks that the date part is not compared alone.
+
+**Zone-aware values: `Z` suffix with fractional seconds**
+
+32. `2024-01-01T07:59:59.999Z` vs `2024-01-01T08:00:00.000Z` → mask `True`, error `""`.
+33. One millisecond after the reference (`08:00:00.001Z` vs `08:00:00.000Z`) → mask `False`, error contains "is not before".
+34. Equal values with `Z` → mask `False`, error contains "is not before".
+
+**Zone-aware values: format mismatches**
+
+35. Aware value with a naive reference (`+00:00` vs `2024-01-01T09:00:00`) → mask `False`, error contains "not in the same format".
+36. Naive value with an aware reference → mask `False`, error contains "not in the same format".
+37. `.sssZ` value vs `+00:00` reference for the same instant → mask `False`, error contains "not in the same format". This documents that the two forms are kept separate by design.
+
+**Zone-aware values: invalid values**
+
+38. Bare `Z` without fractional seconds (`2024-01-01T08:00:00Z`) → mask `False`, error contains "matches no supported format".
+39. Invalid offset (parametrized over `+25:00`, `+02:60`, `+2:00`, `+0200x`) → mask `False`, error is non-empty. The exact message depends on whether the regex or `strptime` rejects it first, so only assert that an error exists.
+40. Offset with no time component (`2024-01-01+02:00`) → mask `False`, error is non-empty.
+41. Hours-only offset (`2024-01-01T08:00:00+02`) → mask `False`, error is non-empty.
+42. Lowercase `z` suffix → mask `False`, error is non-empty. Confirm the regex behavior before fixing the expected message.
+43. Timezone-aware `pd.Timestamp` object (from a `datetime64[ns, UTC]` column) → mask `False`, error contains "not a non-empty string".
+
+**Zone-aware values: invalid zone-aware reference**
+
+44. Reference with an invalid offset (`+25:00`) → every row mask `False`, every error non-empty.
+45. Reference with bare `Z` → every row mask `False`, error contains "matches no supported format".
+
+**Zone-aware values: mixed column**
+
+46. Column mixing offset, `Z`, naive, null, and invalid values with an aware reference → lists stay aligned, and each row gets its own correct result.
+47. Mixed column where some values are before and some after the reference, with offsets that reorder them compared to their local times → each row is judged by its UTC instant.
+
+**Notes**
+
+- Items 26–31 are the most important for zone-aware behavior, because they catch string-based comparison bugs.
+- Items 37 and 42 document design choices (`Z` vs `+00:00` are separate formats; lowercase `z` handling). Confirm them against your regex before finalizing expected results.
+- Items 39–41 and 42 should assert on message presence rather than exact wording, so the tests survive wording changes.

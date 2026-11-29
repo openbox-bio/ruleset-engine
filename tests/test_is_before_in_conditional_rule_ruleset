@@ -1,0 +1,5 @@
+column names in ['Date', 'Greek_Letter']
+
+'Date-Greek_Letter'
+if column: 'Date' is before '2024-09-25'
+then column: 'Greek_Letter' is in ['alpha', 'beta', 'gamma', 'delta']

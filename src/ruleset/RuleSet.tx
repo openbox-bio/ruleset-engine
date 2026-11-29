@@ -234,7 +234,6 @@ HasDecimalPlacesRule:
 ;
 
 //Rule Document
-//Reference value is a date-time string, e.g. is before "2024-01-31T00:00:00"
 IsBeforeRule:
 'is before ' reference_datetime_input = STRING
 ;
