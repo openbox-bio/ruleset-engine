@@ -87,7 +87,7 @@ valuerules += ColumnValueRule
 
 //Rule Document
 ColumnValueRule:
-HasValueTypeRule | HasValueFormatRule | HasValueTypeInRule | IsUniqueRule | IsRequiredRule | IsNullRule | IsNotNullRule | ValueInRule | ValueNotInRule | HasValueRule | NotHasValueRule | IsEqualToRule | IsNotEqualToRule | IsGreaterThanRule | IsLessThanRule | IsGreaterThanOrEqualToRule | IsLessThanOrEqualToRule | HasLengthRule | HasMinLengthRule | HasMaxLengthRule | StartsWithRule | EndsWithRule | IncludesRule | DoesNotIncludeRule | HasSignificantDigitsRule | HasDecimalPlacesRule | HasPatternRule | IsBeforeRule | IsAfterRule | IsOnOrBeforeRule | IsOnOrAfterRule
+HasValueTypeRule | HasValueFormatRule | HasValueTypeInRule | IsUniqueRule | IsRequiredRule | IsNullRule | IsNotNullRule | ValueInRule | ValueNotInRule | HasValueRule | NotHasValueRule | IsEqualToRule | IsNotEqualToRule | IsGreaterThanRule | IsLessThanRule | IsGreaterThanOrEqualToRule | IsLessThanOrEqualToRule | HasLengthRule | HasMinLengthRule | HasMaxLengthRule | StartsWithRule | EndsWithRule | IncludesRule | DoesNotIncludeRule | HasSignificantDigitsRule | HasDecimalPlacesRule | HasPatternRule | IsBeforeRule | IsAfterRule | IsOnOrBeforeRule | IsOnOrAfterRule | IsAtOrOnRule | IsNotAtOrOnRule
 ;
 
 //Rule Document
@@ -235,12 +235,12 @@ HasDecimalPlacesRule:
 
 //Rule Document
 IsAtOrOnRule:
-'is at ' reference_datetime_at_or_on_input = STRING | 'is on ' reference_datetime_at_or_on_input = STRING
+('is at ' | 'is on ') reference_datetime_at_or_on_input = STRING
 ;
 
 //Rule Document
 IsNotAtOrOnRule:
-'is not at ' reference_datetime_not_at_or_on_input = STRING | 'is not on ' reference_datetime_not_on_input = STRING
+('is not at ' | 'is not on ') reference_datetime_not_at_or_on_input = STRING
 ;
 
 //Rule Document
