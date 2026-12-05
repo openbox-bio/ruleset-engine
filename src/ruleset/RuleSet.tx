@@ -234,23 +234,33 @@ HasDecimalPlacesRule:
 ;
 
 //Rule Document
+IsAtOrOnRule:
+'is at ' reference_datetime_at_or_on_input = STRING | 'is on ' reference_datetime_at_or_on_input = STRING
+;
+
+//Rule Document
+IsNotAtOrOnRule:
+'is not at ' reference_datetime_not_at_or_on_input = STRING | 'is not on ' reference_datetime_not_on_input = STRING
+;
+
+//Rule Document
 IsBeforeRule:
-'is before ' reference_datetime_input = STRING
+'is before ' reference_datetime_before_input = STRING
 ;
 
 //Rule Document
 IsAfterRule:
-'is after ' reference_datetime_input = STRING
+'is after ' reference_datetime_after_input = STRING
 ;
 
 //Rule Document
 IsOnOrBeforeRule:
-'is on or before ' reference_datetime_input = STRING
+'is on or before ' reference_datetime_on_or_before_input = STRING
 ;
 
 //Rule Document
 IsOnOrAfterRule:
-'is on or after ' reference_datetime_input = STRING
+'is on or after ' reference_datetime_on_or_after_input = STRING
 ;
 
 //Rule Document

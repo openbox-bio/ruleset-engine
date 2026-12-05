@@ -1105,7 +1105,7 @@ def check_datetime_is_before_rule(df, input_column_name, input_rule, **kwargs):
     '''
     valid_value_mask = []
     error_log_list = []
-    reference_datetime_value = input_rule.reference_datetime_input
+    reference_datetime_value = input_rule.reference_datetime_before_input
 
     for index, value in df[input_column_name].items():
         row_number = index + 1
@@ -1136,6 +1136,52 @@ def check_datetime_is_before_rule(df, input_column_name, input_rule, **kwargs):
             error_log_list.append(
                 f'Error: column {input_column_name}, row {row_number}: '
                 f'Datetime value {value} is not before {reference_datetime_value}.'
+            )
+
+    return valid_value_mask, error_log_list
+
+def check_datetime_is_after_rule(df, input_column_name, input_rule, **kwargs):
+    '''
+    Checks that each datetime value in the column is strictly after the rule's reference datetime.
+
+    Returns:
+        tuple: (valid_value_mask, error_log_list). Both lists have one entry per row, in the same order.
+        valid_value_mask holds a bool per row. error_log_list holds an error message per row,
+        or an empty string if the row has no error.
+    '''
+    valid_value_mask = []
+    error_log_list = []
+    reference_datetime_value = input_rule.reference_datetime_after_input
+
+    for index, value in df[input_column_name].items():
+        row_number = index + 1
+
+        if pd.isnull(value):
+            valid_value_mask.append(False)
+            error_log_list.append("")
+            continue
+
+        is_valid, errors = h.is_datetime_after(
+            test_value=value,
+            reference_value=reference_datetime_value,
+            return_errors=True,
+        )
+        valid_value_mask.append(is_valid)
+
+        if is_valid:
+            error_log_list.append("")
+        elif errors:
+            # Malformed, ambiguous, or mismatched-format value: report every reason for this row
+            messages = [
+                f'Error: column {input_column_name}, row {row_number}: {error}'
+                for error in errors
+            ]
+            error_log_list.append("; ".join(messages))
+        else:
+            # Valid datetime that is not after the reference
+            error_log_list.append(
+                f'Error: column {input_column_name}, row {row_number}: '
+                f'Datetime value {value} is not after {reference_datetime_value}.'
             )
 
     return valid_value_mask, error_log_list
@@ -1204,3 +1250,5 @@ in_column_value_rule_checker_dict["HasSignificantDigitsRule"] = check_has_signif
 in_column_value_rule_checker_dict["HasDecimalPlacesRule"] = check_has_decimal_places_rule
 
 in_column_value_rule_checker_dict["IsBeforeRule"] = check_datetime_is_before_rule
+
+in_column_value_rule_checker_dict["IsAfterRule"] = check_datetime_is_after_rule
