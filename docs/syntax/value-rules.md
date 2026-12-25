@@ -165,4 +165,107 @@ has 3 significant digits
 has 2 decimal places
 ```
 
+#### Date-Time Validation Rules
+
+Date-time values are harder to validate than numbers or text. The same moment can be written in several ways, a written value can have more than one meaning, and a clock reading means nothing without a time zone. The rules in this section compare each value in a column with a reference value. Keep these points in mind when you write them:
+
+- **Many formats.** A RuleSet date-time rule accepts the formats listed under [`has format`](#data-type--format), such as `YYYY-MM-DD`, `MM/DD/YYYY`, or `hh:mm AM/PM`. *The reference value determines the format*. A value must be in the same format as its reference. A valid date in a different format fails with a "not in the same format" error, even if it represents the same moment.
+- **Ambiguous dates.** `05-04-2026` could be 5 April or 4 May, depending on whether the format is `DD-MM-YYYY` or `MM-DD-YYYY`. Rules have no way to specify a format, so choose references that only one format can read, such as `15-06-2024`, where the day is greater than 12. If a reference is ambiguous and the two readings give different results, the rule fails with an "ambiguous" error.
+- **Time zones.** A value with a UTC offset, such as `2024-05-22T10:22:00+01:00`, refers to a single moment. Values with offsets are compared by that moment in UTC, so the local clock time alone does not decide the result. `Z` (for example, `.000Z`) and `+00:00` are separate formats, so a value in one cannot be compared with a reference in the other. A value with no offset cannot be compared with a value that has one.
+- **Partial values.** A time-only value compares the time of day. A date-only value compares the calendar date. A year-only value (`YYYY`) compares the year.
+- **Real dates and times only.** Values are checked against the calendar and clock. `2024-02-30`, `31/04/2024`, and `25:00:00` all fail, even though they match a format's shape.
+- **Empty cells.** An empty cell does not satisfy a date-time comparison rule. Add `is not null` if blanks should be reported separately.
+
+---
+
+**`is at` / `is on`**
+
+Passes when the value is equal to the reference. `is at` and `is on` are interchangeable, so use whichever reads better. Equality compares the full value, so `is on '2024-05-22'` matches only a date-only value of `2024-05-22`.
+```
+is at <reference>
+is on <reference>
+```
+**Examples:**
+```
+is at '10:22 PM'                              // time
+is on '2024-05-22'                            // date
+is at '2024-05-22T10:22:00+01:00'             // date-time with UTC offset
+```
+
+---
+
+**`is not at` / `is not on`**
+
+Passes when the value is not equal to the reference. Values that are invalid or in a different format still fail.
+```
+is not at <reference>
+is not on <reference>
+```
+**Examples:**
+```
+is not at '10:22 PM'                          // time
+is not on '2024-05-22'                        // date
+is not at '2024-05-22T10:22:00+01:00'         // date-time with UTC offset
+```
+
+---
+
+**`is before`**
+
+Passes when the value is strictly earlier than the reference. A value equal to the reference fails.
+```
+is before <reference>
+```
+**Examples:**
+```
+is before '10:22 PM'                          // time
+is before '2024-05-22'                        // date
+is before '2024-05-22T10:22:00+01:00'         // date-time with UTC offset
+```
+
+---
+
+**`is after`**
+
+Passes when the value is strictly later than the reference. A value equal to the reference fails.
+```
+is after <reference>
+```
+**Examples:**
+```
+is after '10:22 PM'                           // time
+is after '2024-05-22'                         // date
+is after '2024-05-22T10:22:00+01:00'          // date-time with UTC offset
+```
+
+---
+
+**`is on or before`**
+
+Passes when the value is earlier than or equal to the reference.
+```
+is on or before <reference>
+```
+**Examples:**
+```
+is on or before '10:22 PM'                    // time
+is on or before '2024-05-22'                  // date
+is on or before '2024-05-22T10:22:00+01:00'   // date-time with UTC offset
+```
+
+---
+
+**`is on or after`**
+
+Passes when the value is later than or equal to the reference.
+```
+is on or after <reference>
+```
+**Examples:**
+```
+is on or after '10:22 PM'                     // time
+is on or after '2024-05-22'                   // date
+is on or after '2024-05-22T10:22:00+01:00'    // date-time with UTC offset
+```
+
 ---
