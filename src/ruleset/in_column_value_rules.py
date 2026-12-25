@@ -1232,6 +1232,144 @@ def check_datetime_is_at_or_on_rule(df, input_column_name, input_rule, **kwargs)
 
     return valid_value_mask, error_log_list
 
+def check_datetime_is_not_at_or_on_rule(df, input_column_name, input_rule, **kwargs):
+    '''
+    Checks that each datetime value in the column is at or on the rule's reference datetime.
+
+    Returns:
+        tuple: (valid_value_mask, error_log_list). Both lists have one entry per row, in the same order.
+        valid_value_mask holds a bool per row. error_log_list holds an error message per row,
+        or an empty string if the row has no error.
+    '''
+    valid_value_mask = []
+    error_log_list = []
+    reference_datetime_value = input_rule.reference_datetime_not_at_or_on_input
+
+    for index, value in df[input_column_name].items():
+        row_number = index + 1
+
+        if pd.isnull(value):
+            valid_value_mask.append(False)
+            error_log_list.append("")
+            continue
+
+        is_valid, errors = h.is_datetime_not_equal_to(
+            test_value=value,
+            reference_value=reference_datetime_value,
+            return_errors=True,
+        )
+        valid_value_mask.append(is_valid)
+
+        if is_valid:
+            error_log_list.append("")
+        elif errors:
+            # Malformed, ambiguous, or mismatched-format value: report every reason for this row
+            messages = [
+                f'Error: column {input_column_name}, row {row_number}: {error}'
+                for error in errors
+            ]
+            error_log_list.append("; ".join(messages))
+        else:
+            # Valid datetime that is not at or on the reference
+            error_log_list.append(
+                f'Error: column {input_column_name}, row {row_number}: '
+                f'Datetime value {value} is not at or on {reference_datetime_value}.'
+            )
+
+    return valid_value_mask, error_log_list
+
+def check_datetime_is_on_or_before_rule(df, input_column_name, input_rule, **kwargs):
+	'''
+	Checks that each datetime value in the column is on or before the rule's reference datetime.
+
+	Returns:
+		tuple: (valid_value_mask, error_log_list). Both lists have one entry per row, in the same order.
+		valid_value_mask holds a bool per row. error_log_list holds an error message per row,
+		or an empty string if the row has no error.
+	'''
+	valid_value_mask = []
+	error_log_list = []
+	reference_datetime_value = input_rule.reference_datetime_on_or_before_input
+
+	for index, value in df[input_column_name].items():
+		row_number = index + 1
+
+		if pd.isnull(value):
+			valid_value_mask.append(False)
+			error_log_list.append("")
+			continue
+
+		is_valid, errors = h.is_datetime_on_or_before(
+			test_value=value,
+			reference_value=reference_datetime_value,
+			return_errors=True,
+		)
+		valid_value_mask.append(is_valid)
+
+		if is_valid:
+			error_log_list.append("")
+		elif errors:
+			# Malformed, ambiguous, or mismatched-format value: report every reason for this row
+			messages = [
+				f'Error: column {input_column_name}, row {row_number}: {error}'
+				for error in errors
+			]
+			error_log_list.append("; ".join(messages))
+		else:
+			# Valid datetime that is not on or before the reference
+			error_log_list.append(
+				f'Error: column {input_column_name}, row {row_number}: '
+				f'Datetime value {value} is not on or before {reference_datetime_value}.'
+			)
+
+	return valid_value_mask, error_log_list
+
+def check_datetime_is_on_or_after_rule(df, input_column_name, input_rule, **kwargs):
+	'''
+	Checks that each datetime value in the column is on or after the rule's reference datetime.
+
+	Returns:
+		tuple: (valid_value_mask, error_log_list). Both lists have one entry per row, in the same order.
+		valid_value_mask holds a bool per row. error_log_list holds an error message per row,
+		or an empty string if the row has no error.
+	'''
+	valid_value_mask = []
+	error_log_list = []
+	reference_datetime_value = input_rule.reference_datetime_on_or_after_input
+
+	for index, value in df[input_column_name].items():
+		row_number = index + 1
+
+		if pd.isnull(value):
+			valid_value_mask.append(False)
+			error_log_list.append("")
+			continue
+
+		is_valid, errors = h.is_datetime_on_or_after(
+			test_value=value,
+			reference_value=reference_datetime_value,
+			return_errors=True,
+		)
+		valid_value_mask.append(is_valid)
+
+		if is_valid:
+			error_log_list.append("")
+		elif errors:
+			# Malformed, ambiguous, or mismatched-format value: report every reason for this row
+			messages = [
+				f'Error: column {input_column_name}, row {row_number}: {error}'
+				for error in errors
+			]
+			error_log_list.append("; ".join(messages))
+		else:
+			# Valid datetime that is not on or after the reference
+			error_log_list.append(
+				f'Error: column {input_column_name}, row {row_number}: '
+				f'Datetime value {value} is not on or after {reference_datetime_value}.'
+			)
+
+	return valid_value_mask, error_log_list
+
 '''
 Initialize function dictionary for checking each type of InColumnValueRule.
 There is a setter or checker function for each rule in RuleSet (only the ThousandsSeparatorRule does not have a setter function; its separator value
@@ -1297,6 +1435,12 @@ in_column_value_rule_checker_dict["HasDecimalPlacesRule"] = check_has_decimal_pl
 
 in_column_value_rule_checker_dict["IsAtOrOnRule"] = check_datetime_is_at_or_on_rule
 
+in_column_value_rule_checker_dict["IsNotAtOrOnRule"] = check_datetime_is_not_at_or_on_rule
+
 in_column_value_rule_checker_dict["IsBeforeRule"] = check_datetime_is_before_rule
 
 in_column_value_rule_checker_dict["IsAfterRule"] = check_datetime_is_after_rule
+
+in_column_value_rule_checker_dict["IsOnOrBeforeRule"] = check_datetime_is_on_or_before_rule
+
+in_column_value_rule_checker_dict["IsOnOrAfterRule"] = check_datetime_is_on_or_after_rule

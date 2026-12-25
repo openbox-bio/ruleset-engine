@@ -189,11 +189,6 @@ def is_datetime(test_value, **kwargs):
 	'''
 	Validates whether a string matches ANY supported date/time format.
 	Nonsensical values (e.g. 31-38-2024) and nulls return False.
-	Args:
-		test_value (str): The input to check. Can be a string or any value.
-
-	Returns:
-		bool: True if the input matches any supported date/time format, False otherwise.
 	Optional kwarg:
 		exclude (iterable of str): format names to skip, e.g. ("YYYY", "HHmmss").
 	'''
@@ -201,8 +196,8 @@ def is_datetime(test_value, **kwargs):
 		return False
 	exclude = set(kwargs.get("exclude", ()))
 	return any(
-		pattern.fullmatch(test_value)
-		for fmt, pattern in _DATETIME_FORMAT_COMPILED.items()
+		_try_parse_datetime(test_value, fmt) is not None
+		for fmt in DATETIME_STRPTIME_FORMAT
 		if fmt not in exclude
 	)
 
