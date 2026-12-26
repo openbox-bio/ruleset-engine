@@ -81,6 +81,8 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#precision-rules">Precision Rules</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#date-time-validation-rules">Date-Time Validation Rules</a>
+    </li>
     </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../rule-blocks/">Rule Blocks</a>
@@ -265,6 +267,78 @@ does not include &quot;spam&quot;
 </code></pre>
 <p><strong><code>has &lt;INT&gt; decimal places</code></strong></p>
 <pre><code>has 2 decimal places
+</code></pre>
+<h4 id="date-time-validation-rules">Date-Time Validation Rules<a class="headerlink" href="#date-time-validation-rules" title="Permanent link">&para;</a></h4>
+<p>Date-time values are harder to validate than numbers or text. The same moment can be written in several ways, a written value can have more than one meaning, and a clock reading means nothing without a time zone. The rules in this section compare each value in a column with a reference value. Keep these points in mind when you write them:</p>
+<ul>
+<li><strong>Many formats.</strong> A RuleSet date-time rule accepts the formats listed under <a href="#data-type--format"><code>has format</code></a>, such as <code>YYYY-MM-DD</code>, <code>MM/DD/YYYY</code>, or <code>hh:mm AM/PM</code>. <em>The reference value determines the format</em>. A value must be in the same format as its reference. A valid date in a different format fails with a "not in the same format" error, even if it represents the same moment.</li>
+<li><strong>Ambiguous dates.</strong> <code>05-04-2026</code> could be 5 April or 4 May, depending on whether the format is <code>DD-MM-YYYY</code> or <code>MM-DD-YYYY</code>. Rules have no way to specify a format, so choose references that only one format can read, such as <code>15-06-2024</code>, where the day is greater than 12. If a reference is ambiguous and the two readings give different results, the rule fails with an "ambiguous" error.</li>
+<li><strong>Time zones.</strong> A value with a UTC offset, such as <code>2024-05-22T10:22:00+01:00</code>, refers to a single moment. Values with offsets are compared by that moment in UTC, so the local clock time alone does not decide the result. <code>Z</code> (for example, <code>.000Z</code>) and <code>+00:00</code> are separate formats, so a value in one cannot be compared with a reference in the other. A value with no offset cannot be compared with a value that has one.</li>
+<li><strong>Partial values.</strong> A time-only value compares the time of day. A date-only value compares the calendar date. A year-only value (<code>YYYY</code>) compares the year.</li>
+<li><strong>Real dates and times only.</strong> Values are checked against the calendar and clock. <code>2024-02-30</code>, <code>31/04/2024</code>, and <code>25:00:00</code> all fail, even though they match a format's shape.</li>
+<li><strong>Empty cells.</strong> An empty cell does not satisfy a date-time comparison rule. Add <code>is not null</code> if blanks should be reported separately.</li>
+</ul>
+<hr />
+<p><strong><code>is at</code> / <code>is on</code></strong></p>
+<p>Passes when the value is equal to the reference. <code>is at</code> and <code>is on</code> are interchangeable, so use whichever reads better. Equality compares the full value, so <code>is on '2024-05-22'</code> matches only a date-only value of <code>2024-05-22</code>.</p>
+<pre><code>is at &lt;reference&gt;
+is on &lt;reference&gt;
+</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>is at '10:22 PM'                              // time
+is on '2024-05-22'                            // date
+is at '2024-05-22T10:22:00+01:00'             // date-time with UTC offset
+</code></pre>
+<hr />
+<p><strong><code>is not at</code> / <code>is not on</code></strong></p>
+<p>Passes when the value is not equal to the reference. Values that are invalid or in a different format still fail.</p>
+<pre><code>is not at &lt;reference&gt;
+is not on &lt;reference&gt;
+</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>is not at '10:22 PM'                          // time
+is not on '2024-05-22'                        // date
+is not at '2024-05-22T10:22:00+01:00'         // date-time with UTC offset
+</code></pre>
+<hr />
+<p><strong><code>is before</code></strong></p>
+<p>Passes when the value is strictly earlier than the reference. A value equal to the reference fails.</p>
+<pre><code>is before &lt;reference&gt;
+</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>is before '10:22 PM'                          // time
+is before '2024-05-22'                        // date
+is before '2024-05-22T10:22:00+01:00'         // date-time with UTC offset
+</code></pre>
+<hr />
+<p><strong><code>is after</code></strong></p>
+<p>Passes when the value is strictly later than the reference. A value equal to the reference fails.</p>
+<pre><code>is after &lt;reference&gt;
+</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>is after '10:22 PM'                           // time
+is after '2024-05-22'                         // date
+is after '2024-05-22T10:22:00+01:00'          // date-time with UTC offset
+</code></pre>
+<hr />
+<p><strong><code>is on or before</code></strong></p>
+<p>Passes when the value is earlier than or equal to the reference.</p>
+<pre><code>is on or before &lt;reference&gt;
+</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>is on or before '10:22 PM'                    // time
+is on or before '2024-05-22'                  // date
+is on or before '2024-05-22T10:22:00+01:00'   // date-time with UTC offset
+</code></pre>
+<hr />
+<p><strong><code>is on or after</code></strong></p>
+<p>Passes when the value is later than or equal to the reference.</p>
+<pre><code>is on or after &lt;reference&gt;
+</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>is on or after '10:22 PM'                     // time
+is on or after '2024-05-22'                   // date
+is on or after '2024-05-22T10:22:00+01:00'    // date-time with UTC offset
 </code></pre>
 <hr />
               
