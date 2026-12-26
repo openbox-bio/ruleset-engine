@@ -133,7 +133,7 @@ is_not_null_input = 'is not null'
 
 //Rule Document
 HasPatternRule:
-'has pattern ' has_pattern_input =  RegEx
+'has pattern ' regex_input =  RegEx
 ;
 
 //Values can be strings, integers or floats.
