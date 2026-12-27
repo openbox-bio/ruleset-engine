@@ -20,7 +20,7 @@ ruleset-engine = "ruleset.cli:main"
 ruleset = "ruleset.metamodel:ruleset_lang"
 
 [tool.setuptools.package-data]
-ruleset = ["Ruleset.tx"]
+ruleset = ["RuleSet.tx"]
 
 [project.optional-dependencies]
 test = ["pytest"]
